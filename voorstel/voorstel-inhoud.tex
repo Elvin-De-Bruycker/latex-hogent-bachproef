@@ -15,70 +15,139 @@
 \section{Inleiding}%
 \label{sec:inleiding}
 
-Waarover zal je bachelorproef gaan? Introduceer het thema en zorg dat volgende zaken zeker duidelijk aanwezig zijn:
+Veel bedrijven die met Windows-computers werken, gebruiken Active Directory (AD). Daarin staan alle gebruikers, computers en groepen. AD bepaalt wie waar mag aanmelden en wat iemand mag doen. Dat maakt het zeer handig om te beheren, maar dat maakt het ook kwetsbaar. Wie toegang kan krijgen tot AD en het kan beheren, heeft toegang tot alle systemen en gebruikers die AD beheert \autocite{ASD2026}. Aanvallers weten dat en hebben na een inbraak gemiddeld maar 3,4 uur nodig om de AD-server te bereiken \autocite{Sophos2026}.
 
-\begin{itemize}
-  \item kaderen thema
-  \item de doelgroep
-  \item de probleemstelling en (centrale) onderzoeksvraag
-  \item de onderzoeksdoelstelling
-\end{itemize}
+\subsection{Doelgroep en casus}
 
-Denk er aan: een typische bachelorproef is \textit{toegepast onderzoek}, wat betekent dat je start vanuit een concrete probleemsituatie in bedrijfscontext, een \textbf{casus}. Het is belangrijk om je onderwerp goed af te bakenen: je gaat voor die \textit{ene specifieke probleemsituatie} op zoek naar een goede oplossing, op basis van de huidige kennis in het vakgebied.
+Dit onderzoek richt zich op een kleine kmo van ongeveer 25 werknemers. Het bedrijf heeft één domeincontroller, een fileserver met gedeelde mappen en Windows-pc's voor alle medewerkers. Er is geen IT-afdeling en er is maar één medewerker met basiskennis van IT die de omgeving beheert. Hij kan gebruikers aanmaken, wachtwoorden resetten en eenvoudige instellingen aanpassen, maar hij heeft weinig kennis van beveiliging. De omgeving werd ooit opgezet door een externe IT-partner, die nu alleen nog langskomt als er iets misloopt.
 
-De doelgroep moet ook concreet en duidelijk zijn, dus geen algemene of vaag gedefinieerde groepen zoals \emph{bedrijven}, \emph{developers}, \emph{Vlamingen}, enz. Je richt je in elk geval op it-professionals, een bachelorproef is geen populariserende tekst. Eén specifiek bedrijf (die te maken hebben met een concrete probleemsituatie) is dus beter dan \emph{bedrijven} in het algemeen.
+\subsection{Probleemstelling}
 
-Formuleer duidelijk de onderzoeksvraag! De begeleiders lezen nog steeds te veel voorstellen waarin we geen onderzoeksvraag terugvinden.
+Er bestaan uitgebreide richtlijnen om AD te beveiligen, bv.\ van Microsoft \autocite{MicrosoftTierModel} en van nationale cyberagentschappen zoals het Franse ANSSI \autocite{ANSSI} en het Australische ASD \autocite{ASD2026}. Het probleem is dat die richtlijnen zeer lang en technisch zijn. De richtlijn van de Australische ASD telt al meer dan zestig pagina's. Ze gaan er meestal ook van uit dat er iemand met veel kennis van AD in het bedrijf werkt. Voor de IT-medewerker van mijn casus is het daardoor niet duidelijk waar hij moet starten, wat hij zelf zou kunnen doen en wat hij beter aan een expert van een extern bedrijf overlaat.
 
-Schrijf ook iets over de doelstelling. Wat zie je als het concrete eindresultaat van je onderzoek, naast de uitgeschreven scriptie? Is het een proof-of-concept, een rapport met aanbevelingen, \ldots Met welk eindresultaat kan je je bachelorproef als een succes beschouwen?
+Ook neemt de druk toe, want sinds oktober 2024 geldt in België de NIS2-wet \autocite{CCB2024} en in maart 2025 hadden zich al 2410 organisaties uit kritieke sectoren bij het Centrum voor Cybersecurity België geregistreerd \autocite{CCB2025}.
 
+\subsection{Onderzoeksvragen}
+
+De centrale onderzoeksvraag is:
+
+\begin{quote}
+    \textit{Welke maatregelen om Active Directory te beveiligen hebben voor een kmo met ongeveer 25 werknemers het meeste effect, in verhouding tot de moeite om ze in te voeren?}
+\end{quote}
+
+Om die vraag te beantwoorden, onderzoek ik eerst het probleem:
+
+\begin{enumerate}
+    \item[PV1] Welke aanvalstechnieken op Active Directory worden in de praktijk het vaakst gebruikt?
+    \item[PV2] Welke zwakke plekken heeft een AD-omgeving met standaardinstellingen, en hoe groot is het risico dat ze vormen voor een kmo?
+    \item[PV3] Welke beperkingen op het vlak van kennis, tijd en budget hebben kleine kmo's bij het beveiligen van hun IT-omgeving?
+\end{enumerate}
+
+Daarna zoek ik naar oplossingen:
+
+\begin{enumerate}
+    \item[OV1] Welke beveiligingsmaatregelen raden gezaghebbende richtlijnen aan, zoals die van Microsoft en nationale cyberagentschappen (bv.\ ANSSI en ASD)?
+    \item[OV2] Wat is het effect van elke maatregel op de PingCastle-score, de aanvalspaden in BloodHound en gesimuleerde aanvallen?
+    \item[OV3] Hoeveel moeite vraagt elke maatregel, gemeten in tijd, vereiste kennis en impact op gebruikers, en in welke volgorde kan een kmo ze het best invoeren?
+\end{enumerate}
+
+\subsection{Doelstelling}
+
+Het resultaat van dit onderzoek is een stappenplan voor de IT-medewerker van de kmo. Daarin deel ik de maatregelen in volgens het risico dat ze aanpakken, hun gemeten effect en de kennis die ze vragen: wat hij zelf het eerst kan doen, wat hij later kan doen, wat beter door een externe partner gebeurt en wat een lage prioriteit heeft.
+
+Ik beschouw het onderzoek als geslaagd als de risicoscore in de testomgeving aantoonbaar daalt door de maatregelen uit het stappenplan en er steeds minder aanvalsroutes zijn.
+
+\subsection{Afbakening}
+
+Het onderzoek gaat alleen over een on-premises AD-omgeving. Alles wat in de cloud draait, valt erbuiten. De testomgeving bevat ook geen verouderde software.
 %---------- Stand van zaken ---------------------------------------------------
 
 \section{Literatuurstudie}%
 \label{sec:literatuurstudie}
 
-Hier beschrijf je de \emph{state-of-the-art} rondom je gekozen onderzoeksdomein, d.w.z.\ een inleidende, doorlopende tekst over het onderzoeksdomein van je bachelorproef. Je steunt daarbij heel sterk op de professionele \emph{vakliteratuur}, en niet zozeer op populariserende teksten voor een breed publiek. Wat is de huidige stand van zaken in dit domein, en wat zijn nog eventuele open vragen (die misschien de aanleiding waren tot je onderzoeksvraag!)?
+Volgens \textcite{ASD2026} is Active Directory de meest gebruikte oplossing voor aanmelden en toegangsbeheer in bedrijfsnetwerken. AD is zeer complex. In veel organisaties kan het uit duizenden objecten bestaan zoals gebruikers, computers en groepen die allemaal verbonden zijn met elkaar. Net die complexiteit maakt AD kwetsbaar. Volgens deze bron heeft elke gewone gebruiker in AD standaard genoeg rechten om zwakke plekken in de omgeving op te sporen en te misbruiken. Daarom is AD ook zo moeilijk te beschermen. Dit betekent dat als een aanvaller één account in handen krijgt van zo'n gebruiker, hij direct al veel informatie kan verzamelen. Als AD daarna eenmaal overgenomen is door de aanvallers, is het herstel zeer duur en tijdrovend. Soms moet je daarna AD helemaal opnieuw  opbouwen.
 
-Je mag de titel van deze sectie ook aanpassen (literatuurstudie, stand van zaken, enz.). Zijn er al gelijkaardige onderzoeken gevoerd? Wat concluderen ze? Wat is het verschil met jouw onderzoek?
+Hoe aanvallers te werk gaan, is goed gedocumenteerd. ASD beschrijft samen met partners uit de Verenigde Staten, Canada, het Verenigd Koninkrijk en Nieuw-Zeeland zeventien technieken die in de praktijk vaak gebruikt worden, waaronder Kerberoasting, AS-REP roasting en password spraying~\autocite{ASD2026}. Er wordt ook uitgelegd hoe je deze aanvallen kan beperken~\autocite{ASD2026}. Volgens \textcite{Sophos2026} lag in 67\,\% van de onderzochte incidenten aan de basis een aanval op identiteiten, zoals gestolen of zwakke wachtwoorden.
 
-Verwijs bij elke introductie van een term of bewering over het domein naar de vakliteratuur, bijvoorbeeld~\autocite{Hykes2013}! Denk zeker goed na welke werken je refereert en waarom.
+Om zulke aanvallen te voorkomen, bestaan er verschillende richtlijnen. Het Franse ANSSI publiceert een lijst met controlepunten, telkens gekoppeld aan een beveiligingsniveau en extra informatie bij elk controlepunt \autocite{ANSSI}. ASD geeft per aanvalstechniek concrete maatregelen en een checklist met beveiligingscontroles \autocite{ASD2026}. Microsoft heeft een tier-model, waarbij beheerdersidentiteiten, werkstations en beheerde assets opgedeeld worden in niveaus, zodat de beheerder van de domeincontroller nooit aanmeldt op de pc van een eindgebruiker \autocite{MicrosoftTierModel}. Deze richtlijnen zijn vooral geschreven voor organisaties die specialisten hebben met uitgebreide kennis.
 
-Draag zorg voor correcte literatuurverwijzingen! Een bronvermelding hoort thuis \emph{binnen} de zin waar je je op die bron baseert, dus niet er buiten! Maak meteen een verwijzing als je gebruik maakt van een bron. Doe dit dus \emph{niet} aan het einde van een lange paragraaf. Baseer nooit teveel aansluitende tekst op eenzelfde bron.
+Voor kleine bedrijven is dat dus een probleem. \textcite{Awan2025} stellen vast dat kmo's kwetsbaar blijven, aangezien ze beperkte middelen en een gebrek aan expertise hebben op het vlak van cybersecurity. Er bestaan redelijk wat standaarden en kaders voor kmo's, maar het is niet voldoende. Ook \textcite{Rand2026}, die een enquête bij 374 deelnemers combineerden met interviews, stellen vast dat veel kmo's onvoldoende beveiligingsmaatregelen, beperkte kennis en vaardigheden hebben op het vlak van cyberbeveiliging.
 
-Als je informatie over bronnen verzamelt in JabRef, zorg er dan voor dat alle nodige info aanwezig is om de bron terug te vinden (zoals uitvoerig besproken in de lessen Research Methods).
+Om te meten hoe veilig de Active Directory-omgeving is, bestaan er veel tools (betalend of gratis). PingCastle geeft een rapport met een risicoscore en BloodHound toont de aanvalspaden die een gewone gebruiker kan volgen om adminrechten te krijgen \autocite{ASD2026,Zhang2024}. Ook wetenschappelijk onderzoek gebruikt dat idee van aanvalspaden. \textcite{Guo2022} stellen AD voor als een graaf en berekenen daarna welke verbindingen een bedrijf met een beperkt budget het best verwijdert om aanvallen te beperken. \textcite{HerranzOliveros2024} gebruiken een gelijkaardige aanpak. Ze bepalen eerst welke onderdelen van het netwerk beveiligd moeten worden.
 
-% Voor literatuurverwijzingen zijn er twee belangrijke commando's:
-% \autocite{KEY} => (Auteur, jaartal) Gebruik dit als de naam van de auteur
-%   geen onderdeel is van de zin.
-% \textcite{KEY} => Auteur (jaartal)  Gebruik dit als de auteursnaam wel een
-%   functie heeft in de zin (bv. ``Uit onderzoek door Doll & Hill (1954) bleek
-%   ...'')
-
-Je mag deze sectie nog verder onderverdelen in subsecties als dit de structuur van de tekst kan verduidelijken.
+Maar dat onderzoek richt zich vooral op algoritmes voor grote bedrijven, en gaat ervan uit dat iemand met veel kennis de resultaten kan toepassen. Het onderzoek naar kmo's blijft dan weer algemeen en gaat niet specifiek over AD. Dit onderzoek wil daarom een stappenplan opleveren met de beste volgorde van maatregelen voor kmo's.
 
 %---------- Methodologie ------------------------------------------------------
 \section{Methodologie}%
 \label{sec:methodologie}
 
-Hier beschrijf je hoe je van plan bent het onderzoek te voeren. Welke onderzoekstechniek ga je toepassen om elk van je onderzoeksvragen te beantwoorden? Gebruik je hiervoor literatuurstudie, interviews met belanghebbenden (bv.~voor requirements-analyse), experimenten, simulaties, vergelijkende studie, risico-analyse, PoC, \ldots?
+\subsection{PV1: aanvalstechnieken}
 
-Valt je onderwerp onder één van de typische soorten bachelorproeven die besproken zijn in de lessen Research Methods (bv.\ vergelijkende studie of risico-analyse)? Zorg er dan ook voor dat we duidelijk de verschillende stappen terug vinden die we verwachten in dit soort onderzoek!
+\textit{Welke aanvalstechnieken op Active Directory worden in de praktijk het vaakst gebruikt?}
 
-Vermijd onderzoekstechnieken die geen objectieve, meetbare resultaten kunnen opleveren. Enquêtes, bijvoorbeeld, zijn voor een bachelorproef informatica meestal \textbf{niet geschikt}. De antwoorden zijn eerder meningen dan feiten en in de praktijk blijkt het ook bijzonder moeilijk om voldoende respondenten te vinden. Studenten die een enquête willen voeren, hebben meestal ook geen goede definitie van de populatie, waardoor ook niet kan aangetoond worden dat eventuele resultaten representatief zijn.
+Deze deelvraag beantwoord ik aan de hand van een literatuurstudie. Als startpunt gebruik ik de zeventien technieken uit de richtlijn van \textcite{ASD2026}. Daarna ga ik met het rapport van \textcite{Sophos2026} na hoe aanvallers in de praktijk te werk gaan. Om elke techniek eenduidig te benoemen, zoek ik ze ook op in MITRE ATT\&CK, een openbare databank waarin aanvalstechnieken beschreven en genummerd zijn. Vervolgens noteer ik per techniek wat de aanvaller doet, wat hij nodig heeft om te beginnen en wat hij ermee bereikt.
 
-Uit dit onderdeel moet duidelijk naar voor komen dat je bachelorproef ook technisch voldoen\-de diepgang zal bevatten. Het zou niet kloppen als een bachelorproef informatica ook door bv.\ een student marketing zou kunnen uitgevoerd worden.
+Niet al die technieken zijn relevant voor de casus. Sommige zijn gericht op onderdelen die een kmo van 25 werknemers meestal niet heeft, zoals AD FS, Microsoft Entra Connect of vertrouwensrelaties tussen domeinen. Ik selecteer daarom de technieken die passen bij de casus en die ik in de testomgeving kan uitvoeren. Het resultaat is een overzichtstabel met de geselecteerde technieken. Die aanvallen simuleer ik later bij de nulmeting (PV2). Deze stap duurt ongeveer een week.
 
-Je beschrijft ook al welke tools (hardware, software, diensten, \ldots) je denkt hiervoor te gebruiken of te ontwikkelen.
+\subsection{PV2: zwakke plekken en risico}
 
-Probeer ook een tijdschatting te maken. Hoe lang zal je met elke fase van je onderzoek bezig zijn en wat zijn de concrete \emph{deliverables} in elke fase?
+\textit{Welke zwakke plekken heeft een AD-omgeving met standaardinstellingen, en hoe groot is het risico dat ze vormen voor een kmo?}
+
+Voor deze en de volgende deelvragen bouw ik een virtuele testomgeving die de casus-kmo nabootst. Ze draait op mijn eigen pc en bestaat uit een domeincontroller en een fileserver met Windows Server, twee Windows~11-clients en een Kali Linux-machine die de aanvaller voorstelt. Deze deelvraag beantwoord ik met een experiment in de testomgeving, gevolgd door een risicoanalyse. Eerst voer ik een nulmeting uit op de omgeving zoals die na de installatie is opgezet. PingCastle geeft een risicoscore en een lijst met de gevonden kwetsbaarheden. Daarna tel ik met BloodHound hoeveel aanvalspaden er zijn van een gewone gebruiker naar Domain Admin. Vervolgens voer ik vanaf een Kali Linux-machine de aanvallen uit die ik bij PV1 geselecteerd heb, en noteer ik per aanval of ze lukt. Deze aanvallen voer ik alleen uit in een afgesloten testomgeving.
+
+Als laatste maak ik een risicoanalyse van elke gevonden zwakke plek. Het risico bereken ik als kans maal impact, elk op een schaal van 1 tot 5. De kans hangt af van hoe makkelijk de zwakke plek te misbruiken is, bijvoorbeeld of de aanval in de testomgeving lukte. De impact hangt af van wat een aanvaller ermee bereikt: toegang tot één pc of controle over het hele domein. Het resultaat is een rapport van de nulmeting en een risicomatrix waarin de zwakke plekken gerangschikt staan van hoog naar laag risico. Die rangschikking gebruik ik later bij OV3. Deze stap duurt ongeveer drie weken.
+
+\subsection{PV3: beperkingen van kleine kmo's}
+
+\textit{Welke beperkingen op het vlak van kennis, tijd en budget hebben kleine kmo's bij het beveiligen van hun IT-omgeving?}
+
+Ook PV3 beantwoord ik met een literatuurstudie. Ik vertrek van het onderzoek van \textcite{Awan2025} en \textcite{Rand2026} naar cyberbeveiliging in kmo's, en vul dat aan met Belgische cijfers, zoals de enquête van het Centrum voor Cybersecurity België bij 250 Belgische bedrijven~\autocite{CCB2025survey}. Per beperking zet ik op een rij wat de bronnen zeggen over kennis, tijd en budget.
+
+Op basis daarvan leg ik vast wat de IT-medewerker in de casus zelf kan. Een maatregel vraagt basiskennis als hij ze kan uitvoeren met de grafische beheertools van Windows Server, door een handleiding stap voor stap te volgen. Een maatregel vraagt expertkennis als er scripts, diepgaande kennis van protocollen zoals Kerberos of ingrijpende wijzigingen aan de structuur van AD nodig zijn. Het resultaat is een overzicht van de beperkingen en deze werkdefinitie, die ik bij OV3 gebruik om elke maatregel in te delen. Deze stap duurt ongeveer een week.
+
+\subsection{OV1: beveiligingsmaatregelen in richtlijnen}
+
+\textit{Welke beveiligingsmaatregelen raden gezaghebbende richtlijnen aan, zoals die van Microsoft en nationale cyberagentschappen (bv.\ ANSSI en ASD)?}
+
+Welke maatregelen de richtlijnen aanraden, zoek ik uit met een literatuurstudie. Ik verzamel zoveel mogelijk maatregelen uit de richtlijnen van \textcite{ASD2026}, \textcite{ANSSI} en \textcite{MicrosoftTierModel,MicrosoftBestPractices}, en noteer ze. Daarna koppel ik deze maatregelen aan de juiste aanvalstechniek en/of kwetsbaarheid. Maatregelen voor cloudomgevingen vallen weg, omdat het onderzoek zich beperkt tot een on-premises omgeving. Ik houd ook alleen de maatregelen over die passen bij de casus en die ik in de testomgeving kan uitvoeren.
+
+Vervolgens deel ik de maatregelen in volgens de niveaus van ANSSI: niveau 1 (kritieke problemen die zo snel mogelijk opgelost moeten worden), niveau 2 (problemen die op korte termijn opgelost moeten worden) en niveau 3 (het basisniveau van een AD die sinds de installatie niet verzwakt is)~\autocite{ANSSI}.
+
+Het resultaat zal dan een tabel zijn met per maatregel de bron(nen), welke aanval of zwakke plek ze tegengaat en het niveau. Die maatregelen voer ik bij OV2 één voor één in. Deze stap duurt ongeveer twee weken.
+
+\subsection{OV2: effect van elke maatregel met PingCastle en BloodHound}
+
+\textit{Wat is het effect van elke maatregel op de PingCastle-score, de aanvalspaden in BloodHound en gesimuleerde aanvallen?}
+
+Het effect van de maatregelen meet ik met een experiment in de testomgeving. Het startpunt is het resultaat van de nulmeting in PV2. Dit resultaat geeft de score, aanvalspaden en welke aanvallen lukken. Voor ik begin, maak ik een snapshot van de VM's, zodat ik altijd kan terugkeren naar de beginsituatie. Daarna voer ik de maatregelen uit OV1 één voor één in. Ik laat elke maatregel staan en voer de volgende erbovenop in, zoals in een echt bedrijf. Zodra ik een maatregel ingevoerd heb, meet ik opnieuw: de nieuwe score van PingCastle, het aantal aanvalspaden dat BloodHound weergeeft en of de aanvallen die niet meer mogelijk zouden moeten zijn, ook effectief niet meer werken. Daarna noteer ik het effect van de maatregel door het verschil te bekijken tussen voor en na de maatregel. Tegelijk houd ik per maatregel de tijd, de vereiste kennis en de impact op gebruikers bij, die ik bij OV3 gebruik.
+
+Het resultaat is een tabel met per maatregel de score, het aantal aanvalspaden en de aanvallen die nog lukken. Die tabel gebruik ik later voor de grafiek bij het verwachte resultaat. Deze stap duurt ongeveer vijf à zes weken.
+
+\subsection{OV3: moeite en volgorde}
+
+\textit{Hoeveel moeite vraagt elke maatregel, gemeten in tijd, vereiste kennis en impact op gebruikers, en in welke volgorde kan een kmo ze het best invoeren?}
+
+Deze deelvraag beantwoord ik aan de hand van metingen tijdens het experiment van OV2, gevolgd door een analyse waarin ik alle resultaten samenbreng. Tijdens OV2 meet ik de moeite. Daarbij houd ik bij hoe lang het duurt om een maatregel in te voeren en te testen. Daarna bekijk ik ook de vereiste kennis die er nodig is aan de hand van PV3. De impact op gebruikers meet ik met een vaste lijst taken die ik na elke maatregel opnieuw test, zoals aanmelden op een pc, een bestand openen op de fileserver en een gebruiker aanmaken. Per maatregel geef ik een score: geen, kleine of grote impact.
+
+Vervolgens bepaal ik de volgorde van de maatregelen door de resultaten van alle onderzoeksvragen te gebruiken: het effect (OV2), het risico dat ze aanpakt (PV2), het ANSSI-niveau (OV1) en de moeite. Een maatregel heeft een groot effect als een aanval die eerst lukte, niet meer lukt, of als het aantal aanvalspaden daalt. Daarmee kan ik de maatregelen indelen in vier categorieën volgens effect en vereiste kennis:
+\begin{itemize}
+    \item zelf eerst: groot effect, basiskennis;
+    \item zelf later: klein effect, basiskennis;
+    \item externe partner: groot effect, expertkennis;
+    \item lage prioriteit: klein effect, expertkennis.
+\end{itemize}
+
+Het resultaat is dan een stappenplan. Per maatregel staat erin: de categorie, waarom (effect en risico), hoe je ze uitvoert, hoe lang ze duurt en wat er stuk kan gaan bij de gebruikers. Deze stap duurt ongeveer twee à drie weken.
 
 %---------- Verwachte resultaten ----------------------------------------------
 \section{Verwacht resultaat, conclusie}%
 \label{sec:verwachte_resultaten}
 
-Hier beschrijf je welke resultaten je verwacht. Als je metingen en simulaties uitvoert, kan je hier al mock-ups maken van de grafieken samen met de verwachte conclusies. Benoem zeker al je assen en de onderdelen van de grafiek die je gaat gebruiken. Dit zorgt ervoor dat je concreet weet welk soort data je moet verzamelen en hoe je die moet meten.
+Bij de nulmeting verwacht ik een hoge PingCastle-score, meerdere aanvalspaden naar Domain Admin en verschillende aanvallen die lukken, want volgens \textcite{ASD2026} heeft elke gewone gebruiker standaard genoeg rechten om zwakke plekken in AD op te sporen.
 
-Wat heeft de doelgroep van je onderzoek aan het resultaat? Op welke manier zorgt jouw bachelorproef voor een meerwaarde?
+Na elke maatregel verwacht ik dat de score daalt, dat er minder aanvalspaden zijn en dat minder aanvallen lukken. Mijn verwachting is dat enkele eenvoudige maatregelen die met basiskennis uit te voeren zijn al een groot deel van de verbetering veroorzaken, want volgens \textcite{Sophos2026} begint het grootste deel van de aanvallen met gestolen of zwakke wachtwoorden. Maatregelen zoals het tier-model zullen waarschijnlijk ook veel effect hebben, maar vragen meer tijd en expertkennis.
 
-Hier beschrijf je wat je verwacht uit je onderzoek, met de motivatie waarom. Het is \textbf{niet} erg indien uit je onderzoek andere resultaten en conclusies vloeien dan dat je hier beschrijft: het is dan juist interessant om te onderzoeken waarom jouw hypothesen niet overeenkomen met de resultaten.
+De resultaten van OV2 zet ik in een grafiek met de ingevoerde maatregelen op de x-as en de PingCastle-score en het aantal aanvalspaden op de y-as. Voor OV3 zet ik per maatregel de moeite (in minuten) uit tegenover het effect.
+
+Als deze verwachtingen kloppen, is de conclusie dat een kleine kmo het risico op aanvallen op AD sterk kan verkleinen met een aantal maatregelen die de IT-medewerker zelf kan uitvoeren. Voor enkele maatregelen blijft een externe partner nodig. Het stappenplan geeft de IT-medewerker een duidelijke volgorde om mee te starten. Het kan ook helpen om aan te tonen dat de beveiliging in orde is, nu de NIS2-wetgeving meer bedrijven daartoe verplicht.
 
